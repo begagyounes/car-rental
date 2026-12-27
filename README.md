@@ -35,8 +35,8 @@ Remove-Item Env:ADMIN_PASSWORD
 - `npm run lint`, `npm run typecheck`
 - `npm run test:unit`: no services needed
 - `npm run test:db`: access rules, needs local Supabase
-- `npm run test:e2e`: browser tests, needs local Supabase and port 3000 free.
-  Run `npx playwright install chromium` once first.
+- `npm run test:e2e`: browser tests, needs local Supabase on the default ports.
+  It reuses a running `npm run dev`. Run `npx playwright install chromium` once first.
 - `npm run db:reset`: rebuild the local database (deletes local data)
 - `npm run db:types`: regenerate types after a migration
 

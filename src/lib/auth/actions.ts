@@ -5,11 +5,14 @@ import { en } from "@/content/en";
 import { createClient } from "@/lib/supabase/server";
 import { homeFor } from "./roles";
 import { getCurrentUser } from "./session";
+import { signUpProblem } from "./sign-up-problem";
 import { parseEmail, parsePassword, parseSignIn, parseSignUp } from "./validation";
 
 export type FormState = {
   error?: string;
   message?: string;
+  // Adds sign-in and password reset links under the error.
+  accountExists?: boolean;
   // Returned so the form keeps what was typed. Passwords are never sent back.
   values?: Record<string, string>;
 };
@@ -25,18 +28,19 @@ export async function signUp(_state: FormState, form: FormData): Promise<FormSta
 
   const { email, password, fullName, role } = input.value;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: { data: { full_name: fullName, role } },
   });
-  if (error) {
-    console.error("Sign-up failed:", error.code);
-    const weak = error.code === "weak_password";
-    return { error: weak ? en.errors.password : en.errors.generic, values };
+
+  const problem = signUpProblem(data.user, error);
+  // An existing account is an expected outcome, not a fault to log.
+  if (problem === "generic") console.error("Sign-up failed:", error?.code);
+  if (problem) {
+    return { error: en.errors[problem], accountExists: problem === "accountExists", values };
   }
 
-  // The same message is shown for an existing email, so accounts cannot be discovered.
   return { message: en.signUp.checkEmail };
 }
 

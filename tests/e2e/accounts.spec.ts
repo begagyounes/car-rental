@@ -34,7 +34,7 @@ async function signUp(page: Page, email: string, account: "customer" | "agency")
   await page.getByLabel(en.fields.password).fill(PASSWORD);
   await page.getByLabel(en.fields[account]).check();
   await page.getByRole("button", { name: en.signUp.submit }).click();
-  await expect(page.getByRole("status")).toHaveText(en.signUp.checkEmail);
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(en.signUp.checkEmail);
 }
 
 async function signIn(page: Page, email: string, password = PASSWORD) {
@@ -114,7 +114,7 @@ test("password reset replaces the old password", async ({ page }) => {
   await page.goto("/forgot-password");
   await page.getByLabel(en.fields.email).fill(email);
   await page.getByRole("button", { name: en.forgot.submit }).click();
-  await expect(page.getByRole("status")).toHaveText(en.forgot.sent);
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(en.forgot.sent);
 
   const link = await emailLink(email, "Reset your password");
   await page.goto(link);
@@ -133,4 +133,22 @@ test("password reset replaces the old password", async ({ page }) => {
   await page.goto(link);
   await expect(page).toHaveURL("/sign-in?error=link");
   await expect(page.getByText(en.errors.link)).toBeVisible();
+});
+
+test("signing up with an email that has an account says what to do", async ({ page }) => {
+  const { id, email } = await createUser();
+
+  await page.goto("/sign-up");
+  await page.getByLabel(en.fields.fullName).fill("Test Person");
+  await page.getByLabel(en.fields.email).fill(email);
+  await page.getByLabel(en.fields.password).fill(PASSWORD);
+  await page.getByLabel(en.fields.agency).check();
+  await page.getByRole("button", { name: en.signUp.submit }).click();
+
+  const alert = page.locator("form [role=alert]");
+  await expect(alert).toContainText(en.errors.accountExists);
+  await alert.getByRole("link", { name: en.signIn.forgot }).click();
+  await expect(page).toHaveURL("/forgot-password");
+
+  await service.auth.admin.deleteUser(id);
 });

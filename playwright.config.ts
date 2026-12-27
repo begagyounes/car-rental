@@ -10,7 +10,8 @@ export default defineConfig({
   webServer: {
     command: process.env.CI ? "npm start" : "npm run build && npm start",
     url: "http://localhost:3000",
-    reuseExistingServer: false,
+    // Locally, an already running `npm run dev` is used instead of a new build.
+    reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },
 });

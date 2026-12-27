@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { en } from "@/content/en";
 import type { FormState } from "@/lib/auth/actions";
@@ -61,9 +62,15 @@ export function AuthForm({
         );
       })}
       {state.error && (
-        <p role="alert" className="text-red-600">
-          {state.error}
-        </p>
+        <div role="alert" className="text-red-600">
+          <p>{state.error}</p>
+          {state.accountExists && (
+            <p className="flex gap-4 underline">
+              <Link href="/sign-in">{en.nav.signIn}</Link>
+              <Link href="/forgot-password">{en.signIn.forgot}</Link>
+            </p>
+          )}
+        </div>
       )}
       <button
         type="submit"

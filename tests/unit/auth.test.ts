@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { homeFor, requiresSignIn } from "@/lib/auth/roles";
+import { signUpProblem } from "@/lib/auth/sign-up-problem";
 import { parsePassword, parseSignIn, parseSignUp } from "@/lib/auth/validation";
 
 function form(fields: Record<string, string>) {
@@ -68,5 +69,17 @@ describe("routing", () => {
       true,
     );
     expect(["/", "/sign-in", "/agencyx", "/auth/confirm"].some(requiresSignIn)).toBe(false);
+  });
+});
+
+describe("signUpProblem", () => {
+  it.each([
+    ["an existing email error", null, { code: "user_already_exists" }, "accountExists"],
+    ["a hidden existing account", { identities: [] }, null, "accountExists"],
+    ["a weak password", null, { code: "weak_password" }, "password"],
+    ["any other error", null, { code: "unexpected_failure" }, "generic"],
+    ["a new account", { identities: [{}] }, null, null],
+  ])("handles %s", (_name, user, error, expected) => {
+    expect(signUpProblem(user, error)).toBe(expected);
   });
 });
