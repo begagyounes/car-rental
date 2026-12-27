@@ -1,1 +1,74 @@
 # car-rental
+
+A car rental request marketplace. See `PRODUCT.md` for the specification.
+
+## Local setup (Windows)
+
+Needs Node 26 (see `.nvmrc`), Git and Docker Desktop. Start Docker Desktop first.
+
+```powershell
+npm install
+npm run db:start                     # first run downloads Docker images
+Copy-Item .env.example .env.local    # then fill it from: npx supabase status -o env
+npm run dev                          # http://localhost:3000
+```
+
+In `.env.local`, `NEXT_PUBLIC_SUPABASE_URL` is `API_URL`,
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is `PUBLISHABLE_KEY` and
+`SUPABASE_SECRET_KEY` is `SECRET_KEY`.
+
+Use `localhost`, not `127.0.0.1`, or email links will not keep you signed in.
+Local emails are not sent; read them at http://127.0.0.1:54324.
+The database dashboard is at http://127.0.0.1:54323.
+
+### First admin
+
+```powershell
+$env:ADMIN_EMAIL = "you@example.com"
+$env:ADMIN_PASSWORD = "a-long-password-1"   # at least 12 characters
+npm run create-admin
+Remove-Item Env:ADMIN_PASSWORD
+```
+
+## Commands
+
+- `npm run lint`, `npm run typecheck`
+- `npm run test:unit`: no services needed
+- `npm run test:db`: access rules, needs local Supabase
+- `npm run test:e2e`: browser tests, needs local Supabase and port 3000 free.
+  Run `npx playwright install chromium` once first.
+- `npm run db:reset`: rebuild the local database (deletes local data)
+- `npm run db:types`: regenerate types after a migration
+
+## Database changes
+
+Add a new file in `supabase/migrations` (`npx supabase migration new <name>`).
+Do not edit a migration that has been applied to a hosted project. Every new
+table needs row-level security, explicit grants and tests in `tests/db`.
+
+## Environments
+
+| Environment | Database                | App         |
+| ----------- | ----------------------- | ----------- |
+| Development | Local Supabase (Docker) | `npm run dev` |
+| Staging     | Its own Supabase project | Not yet set up |
+| Production  | Its own Supabase project | Not yet set up |
+
+To set up a hosted environment:
+
+1. Create a separate Supabase project. Never share one between environments.
+2. `npx supabase link --project-ref <ref>`, then `npx supabase db push`.
+3. In the dashboard, under Authentication, copy these from `supabase/config.jsonc`:
+   require email confirmation, password rules (8 characters, letters and
+   digits), secure password change, and the two templates in
+   `supabase/templates`. Set the site URL to the app's address.
+4. Configure an SMTP provider. The built-in email service is for testing only.
+5. Review the Auth rate limits. Sign-ins come from the app server's address, so
+   all users share the per-address limits.
+6. Set the variables from `.env.example` in the hosting provider. The web app
+   does not need `SUPABASE_SECRET_KEY`; keep it off the app server.
+7. Create the first admin with `npm run create-admin`, with the project's URL
+   and secret key set in that terminal. Variables set there override
+   `.env.local`.
+
+Do not run `supabase config push` as-is: `config.jsonc` holds local values.
