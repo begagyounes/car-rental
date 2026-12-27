@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { deleteRejectedDocuments } from "../../scripts/retention.mjs";
-import { upload, world } from "../fixtures";
+import { change, upload, world } from "../fixtures";
 import { service } from "../helpers";
 
 const w = world();
@@ -9,10 +9,10 @@ afterAll(w.cleanUp);
 async function applicant(status: "rejected" | "pending", rejectedDaysAgo: number) {
   const agency = await w.agency();
   const doc = await upload(agency.owner.client, agency.id, "business_registration", null);
-  await service.from("agencies").update({ status }).eq("id", agency.id);
+  await change(service.from("agencies").update({ status }).eq("id", agency.id));
   if (status === "rejected") {
     const rejected_at = new Date(Date.now() - rejectedDaysAgo * 86_400_000).toISOString();
-    await service.from("agencies").update({ rejected_at }).eq("id", agency.id);
+    await change(service.from("agencies").update({ rejected_at }).eq("id", agency.id));
   }
   return { ...agency, path: doc.path };
 }

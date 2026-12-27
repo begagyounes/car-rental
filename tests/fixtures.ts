@@ -18,6 +18,12 @@ export function day(offset: number): string {
   return new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 }
 
+// Setup that fails quietly would let a test pass for the wrong reason.
+export async function change(query: PromiseLike<{ error: { message: string } | null }>) {
+  const { error } = await query;
+  if (error) throw new Error(error.message);
+}
+
 export function world() {
   const userIds: string[] = [];
   const agencyIds: string[] = [];
@@ -35,7 +41,7 @@ export function world() {
     const staff = await account();
     const { id } = await createAgency(`Agency ${randomUUID()}`);
     agencyIds.push(id);
-    await service.from("agencies").update({ country_code: country }).eq("id", id);
+    await change(service.from("agencies").update({ country_code: country }).eq("id", id));
     await addMember(id, owner.id, "owner");
     await addMember(id, staff.id, "staff");
     return { id, owner, staff };
@@ -88,8 +94,9 @@ export function carValues(agencyId: string, branchId: string) {
 
 // The currency is set by the database and is not writable through the API.
 export function newCar(agencyId: string, branchId: string) {
-  const { currency: _currency, ...values } = carValues(agencyId, branchId);
-  return values as ReturnType<typeof carValues>;
+  const values = carValues(agencyId, branchId);
+  delete (values as { currency?: string }).currency;
+  return values;
 }
 
 export async function addBranch(client: Db, agencyId: string, country = "GB") {
@@ -156,11 +163,9 @@ export async function approveAll(admin: Db, owner: Db, agencyId: string, carId: 
 
 // Moves an approved document's expiry, as time passing would.
 export async function setExpiry(documentPath: string, expires: string) {
-  const { error } = await service
-    .from("documents")
-    .update({ expires_on: expires })
-    .eq("storage_path", documentPath);
-  if (error) throw error;
+  await change(
+    service.from("documents").update({ expires_on: expires }).eq("storage_path", documentPath),
+  );
 }
 
 export async function isAvailable(client: Db, carId: string, from = day(1), to = day(2)) {

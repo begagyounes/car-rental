@@ -686,12 +686,15 @@ returns trigger
 language plpgsql set search_path = ''
 as $$
 begin
-  if (new.status is distinct from old.status
-      or new.status_reason is distinct from old.status_reason)
-     and current_user in ('anon', 'authenticated')
-     and not private.is_admin() then
-    raise exception 'only an admin can change agency status'
-      using errcode = '42501';
+  -- Nested on purpose: the server's role has no access to the private schema,
+  -- and Postgres checks that as soon as it plans an expression naming it.
+  if current_user in ('anon', 'authenticated') then
+    if (new.status is distinct from old.status
+        or new.status_reason is distinct from old.status_reason)
+       and not private.is_admin() then
+      raise exception 'only an admin can change agency status'
+        using errcode = '42501';
+    end if;
   end if;
   return new;
 end;
