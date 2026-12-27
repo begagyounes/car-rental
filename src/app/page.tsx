@@ -1,10 +1,15 @@
+import Link from "next/link";
+import { PageShell } from "@/components/page-shell";
 import { en } from "@/content/en";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-8">
-      <h1 className="text-2xl font-semibold">{en.appName}</h1>
+    <PageShell title={en.appName}>
       <p>{en.tagline}</p>
-    </main>
+      <nav className="flex gap-4 underline">
+        <Link href="/sign-in">{en.nav.signIn}</Link>
+        <Link href="/sign-up">{en.nav.signUp}</Link>
+      </nav>
+    </PageShell>
   );
 }
