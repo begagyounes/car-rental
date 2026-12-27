@@ -312,6 +312,11 @@ isOneToOne: false
 "remove_staff":
 { Args: { "member": string,"target": string }; Returns: undefined
                            },
+"required_documents":
+{ Args: { "target": string }; Returns: {
+              "car_id": string,"has_expiry": boolean,"type_key": string
+            }[]
+                           },
 "review_agency":
 { Args: { "new_status": Database["public"]['Enums']["agency_status"],"reason"?: string,"target": string }; Returns: undefined
                            },

@@ -323,6 +323,17 @@ as $$
   ), false);
 $$;
 
+-- What an agency has to upload: its own documents (no car) and each car's.
+create function public.required_documents(target uuid)
+returns table (car_id uuid, type_key text, has_expiry boolean)
+language sql stable security definer set search_path = ''
+as $$
+  select s.car_id, s.type_key, s.has_expiry
+  from private.requirement_state(target) s
+  where private.is_agency_member(target) or private.is_admin()
+  order by s.car_id, s.type_key;
+$$;
+
 -- Documents that are missing, expired or expiring soon, for the warning list.
 create function public.document_alerts(target uuid)
 returns table (car_id uuid, type_key text, expires_on date, state text, renewal_pending boolean)

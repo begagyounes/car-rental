@@ -99,8 +99,8 @@ test("an agency member sees their own agency and not others", async ({ page }) =
   await addMember(own.id, user.id, "owner");
 
   await signIn(page, user.email);
-  await expect(page.getByRole("listitem")).toHaveText(
-    `${own.name}: ${en.areas.agency.status.pending} (${en.areas.agency.memberRole.owner})`,
+  await expect(page.getByRole("main")).toContainText(
+    `${own.name}: ${en.agency.status.draft} (${en.agency.memberRole.owner})`,
   );
   await expect(page.getByText(other.name)).toHaveCount(0);
 

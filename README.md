@@ -40,6 +40,22 @@ Remove-Item Env:ADMIN_PASSWORD
 - `npm run db:reset`: rebuild the local database (deletes local data)
 - `npm run db:types`: regenerate types after a migration
 
+## Agencies
+
+- **Required documents** are rows in `document_requirements`, per two-letter
+  country code. `*` is the default, used when a country has no rows of its own
+  for agencies or for cars. A country's list replaces the default, so include
+  everything it needs. A new type goes in `document_types`, with a label in
+  `src/content/en.ts`. Admins can edit both tables; there is no screen yet.
+  Adding a requirement makes affected cars unavailable until it is approved.
+- **Expiry:** a document is valid through its expiry date (UTC). Agencies see a
+  warning 30 days ahead (`document_types.warn_days`). Warnings appear in the
+  app only; no email is sent.
+- **Availability:** listing and booking code must use `car_is_available`.
+- **Retention:** run `npm run cleanup-documents` regularly (daily once hosted).
+  It deletes the files of agencies rejected more than 90 days ago. Check that
+  period with a legal adviser before launch.
+
 ## Database changes
 
 Add a new file in `supabase/migrations` (`npx supabase migration new <name>`).
@@ -71,5 +87,10 @@ To set up a hosted environment:
 7. Create the first admin with `npm run create-admin`, with the project's URL
    and secret key set in that terminal. Variables set there override
    `.env.local`.
+8. Check the host accepts 9 MB request bodies, which document uploads need.
+   Some serverless hosts stop at about 4.5 MB; uploads would then have to go
+   straight to storage.
+9. Confirm the database and storage are encrypted at rest, as `PRODUCT.md`
+   requires for personal documents.
 
 Do not run `supabase config push` as-is: `config.jsonc` holds local values.

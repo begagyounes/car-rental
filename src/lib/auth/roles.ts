@@ -6,7 +6,7 @@ export function homeFor(role: Role): `/${Role}` {
   return `/${role}`;
 }
 
-const signedInPaths = ["/customer", "/agency", "/admin", "/reset-password"];
+const signedInPaths = ["/customer", "/agency", "/admin", "/reset-password", "/documents"];
 
 export function requiresSignIn(pathname: string): boolean {
   return signedInPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
