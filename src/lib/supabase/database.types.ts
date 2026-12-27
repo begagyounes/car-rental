@@ -25,17 +25,37 @@ export type Database = {
           Tables: {
             "agencies": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"status": Database["public"]['Enums']["agency_status"]
+                    "contact_phone": string | null,"country_code": string | null,"created_at": string,"id": string,"name": string,"registration_number": string | null,"rejected_at": string | null,"status": Database["public"]['Enums']["agency_status"],"status_reason": string | null,"submitted_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"status"?: Database["public"]['Enums']["agency_status"]
+                    "contact_phone"?: string | null,"country_code"?: string | null,"created_at"?: string,"id"?: string,"name": string,"registration_number"?: string | null,"rejected_at"?: string | null,"status"?: Database["public"]['Enums']["agency_status"],"status_reason"?: string | null,"submitted_at"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"status"?: Database["public"]['Enums']["agency_status"]
+                    "contact_phone"?: string | null,"country_code"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"registration_number"?: string | null,"rejected_at"?: string | null,"status"?: Database["public"]['Enums']["agency_status"],"status_reason"?: string | null,"submitted_at"?: string | null
                   }
                   Relationships: [
                     
+                  ]
+                },"agency_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"agency_id": string,"created_at": string,"email": string,"expires_at": string,"id": string,"revoked_at": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"agency_id": string,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"revoked_at"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"agency_id"?: string,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"revoked_at"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agency_invitations_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"agency_members": {
                   Row: {
@@ -63,6 +83,184 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"branches": {
+                  Row: {
+                    "address": string,"agency_id": string,"city": string,"country_code": string,"created_at": string,"currency": string,"id": string,"latitude": number,"longitude": number,"name": string,"phone": string,"timezone": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"agency_id": string,"city": string,"country_code": string,"created_at"?: string,"currency": string,"id"?: string,"latitude": number,"longitude": number,"name": string,"phone": string,"timezone": string
+                  }
+                  Update: {
+                    "address"?: string,"agency_id"?: string,"city"?: string,"country_code"?: string,"created_at"?: string,"currency"?: string,"id"?: string,"latitude"?: number,"longitude"?: number,"name"?: string,"phone"?: string,"timezone"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "branches_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"car_blocks": {
+                  Row: {
+                    "agency_id": string,"car_id": string,"created_at": string,"ends_at": string,"id": string,"reason": string,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id": string,"car_id": string,"created_at"?: string,"ends_at": string,"id"?: string,"reason"?: string,"starts_at": string
+                  }
+                  Update: {
+                    "agency_id"?: string,"car_id"?: string,"created_at"?: string,"ends_at"?: string,"id"?: string,"reason"?: string,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "car_blocks_car_id_agency_id_fkey"
+      columns: ["car_id","agency_id"]
+isOneToOne: false
+      referencedRelation: "cars"
+      referencedColumns: ["id","agency_id"]
+    }
+                  ]
+                },"car_photos": {
+                  Row: {
+                    "agency_id": string,"car_id": string,"created_at": string,"id": string,"storage_path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id": string,"car_id": string,"created_at"?: string,"id"?: string,"storage_path": string
+                  }
+                  Update: {
+                    "agency_id"?: string,"car_id"?: string,"created_at"?: string,"id"?: string,"storage_path"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "car_photos_car_id_agency_id_fkey"
+      columns: ["car_id","agency_id"]
+isOneToOne: false
+      referencedRelation: "cars"
+      referencedColumns: ["id","agency_id"]
+    }
+                  ]
+                },"cars": {
+                  Row: {
+                    "agency_id": string,"branch_id": string,"card_types": (Database["public"]['Enums']["card_type"])[],"category": Database["public"]['Enums']["car_category"],"created_at": string,"currency": string,"daily_price_minor": number,"deposit_minor": number,"fuel": Database["public"]['Enums']["fuel_type"],"id": string,"make": string,"model": string,"plate": string,"seats": number,"status": Database["public"]['Enums']["car_status"],"status_reason": string | null,"transmission": Database["public"]['Enums']["transmission"],"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id": string,"branch_id": string,"card_types": (Database["public"]['Enums']["card_type"])[],"category": Database["public"]['Enums']["car_category"],"created_at"?: string,"currency": string,"daily_price_minor": number,"deposit_minor": number,"fuel": Database["public"]['Enums']["fuel_type"],"id"?: string,"make": string,"model": string,"plate": string,"seats": number,"status"?: Database["public"]['Enums']["car_status"],"status_reason"?: string | null,"transmission": Database["public"]['Enums']["transmission"],"year": number
+                  }
+                  Update: {
+                    "agency_id"?: string,"branch_id"?: string,"card_types"?: (Database["public"]['Enums']["card_type"])[],"category"?: Database["public"]['Enums']["car_category"],"created_at"?: string,"currency"?: string,"daily_price_minor"?: number,"deposit_minor"?: number,"fuel"?: Database["public"]['Enums']["fuel_type"],"id"?: string,"make"?: string,"model"?: string,"plate"?: string,"seats"?: number,"status"?: Database["public"]['Enums']["car_status"],"status_reason"?: string | null,"transmission"?: Database["public"]['Enums']["transmission"],"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cars_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cars_branch_id_agency_id_fkey"
+      columns: ["branch_id","agency_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","agency_id"]
+    }
+                  ]
+                },"document_access_log": {
+                  Row: {
+                    "admin_id": string,"document_id": string,"id": number,"storage_path": string,"viewed_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_id": string,"document_id": string,"id"?: never,"storage_path": string,"viewed_at"?: string
+                  }
+                  Update: {
+                    "admin_id"?: string,"document_id"?: string,"id"?: never,"storage_path"?: string,"viewed_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"document_requirements": {
+                  Row: {
+                    "country_code": string,"type_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country_code": string,"type_key": string
+                  }
+                  Update: {
+                    "country_code"?: string,"type_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_requirements_type_key_fkey"
+      columns: ["type_key"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["key"]
+    }
+                  ]
+                },"document_types": {
+                  Row: {
+                    "has_expiry": boolean,"key": string,"subject": Database["public"]['Enums']["document_subject"],"warn_days": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "has_expiry": boolean,"key": string,"subject": Database["public"]['Enums']["document_subject"],"warn_days"?: number
+                  }
+                  Update: {
+                    "has_expiry"?: boolean,"key"?: string,"subject"?: Database["public"]['Enums']["document_subject"],"warn_days"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"documents": {
+                  Row: {
+                    "agency_id": string,"car_id": string | null,"expires_on": string | null,"file_name": string,"id": string,"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"type_key": string,"uploaded_at": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id": string,"car_id"?: string | null,"expires_on"?: string | null,"file_name": string,"id"?: string,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"type_key": string,"uploaded_at"?: string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "agency_id"?: string,"car_id"?: string | null,"expires_on"?: string | null,"file_name"?: string,"id"?: string,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"type_key"?: string,"uploaded_at"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_car_id_agency_id_fkey"
+      columns: ["car_id","agency_id"]
+isOneToOne: false
+      referencedRelation: "cars"
+      referencedColumns: ["id","agency_id"]
+    },{
+      foreignKeyName: "documents_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_type_key_fkey"
+      columns: ["type_key"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "documents_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"full_name": string,"id": string,"role": Database["public"]['Enums']["user_role"]
@@ -83,10 +281,58 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "accept_invitation":
+{ Args: { "token": string }; Returns: undefined
+                           },
+"block_car":
+{ Args: { "first_day": string,"last_day": string,"note"?: string,"target_car": string }; Returns: undefined
+                           },
+"car_is_available":
+{ Args: { "from_at": string,"target_car": string,"to_at": string }; Returns: boolean
+                           },
+"create_invitation":
+{ Args: { "invitee": string,"target": string }; Returns: string
+                           },
+"document_alerts":
+{ Args: { "target": string }; Returns: {
+              "car_id": string,"expires_on": string,"renewal_pending": boolean,"state": string,"type_key": string
+            }[]
+                           },
+"list_members":
+{ Args: { "target": string }; Returns: {
+              "email": string,"full_name": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
+            }[]
+                           },
+"open_document":
+{ Args: { "target": string }; Returns: string
+                           },
+"register_agency":
+{ Args: { "agency_name": string,"country": string,"phone": string,"registration": string }; Returns: string
+                           },
+"remove_staff":
+{ Args: { "member": string,"target": string }; Returns: undefined
+                           },
+"review_agency":
+{ Args: { "new_status": Database["public"]['Enums']["agency_status"],"reason"?: string,"target": string }; Returns: undefined
+                           },
+"review_car":
+{ Args: { "new_status": Database["public"]['Enums']["car_status"],"reason"?: string,"target": string }; Returns: undefined
+                           },
+"review_document":
+{ Args: { "approve": boolean,"reason"?: string,"target": string }; Returns: undefined
+                           },
+"revoke_invitation":
+{ Args: { "target": string }; Returns: undefined
+                           },
+"submit_agency":
+{ Args: { "target": string }; Returns: undefined
+                           },
+"submit_document":
+{ Args: { "doc_type": string,"expiry": string,"original_name": string,"path": string,"target": string,"target_car": string }; Returns: string
+                           }
           }
           Enums: {
-            "agency_status": "pending"|"approved"|"rejected"|"suspended","member_role": "owner"|"staff","user_role": "customer"|"agency"|"admin"
+            "agency_status": "pending"|"approved"|"rejected"|"suspended","car_category": "economy"|"compact"|"sedan"|"suv"|"van"|"luxury","car_status": "pending"|"approved"|"rejected"|"suspended","card_type": "visa_credit"|"visa_debit"|"mastercard_credit"|"mastercard_debit"|"amex","document_status": "pending"|"approved"|"rejected"|"superseded","document_subject": "agency"|"car","fuel_type": "petrol"|"diesel"|"hybrid"|"electric","member_role": "owner"|"staff","transmission": "manual"|"automatic","user_role": "customer"|"agency"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -206,7 +452,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "agency_status": ["pending", "approved", "rejected", "suspended"],"member_role": ["owner", "staff"],"user_role": ["customer", "agency", "admin"]
+            "agency_status": ["pending", "approved", "rejected", "suspended"],"car_category": ["economy", "compact", "sedan", "suv", "van", "luxury"],"car_status": ["pending", "approved", "rejected", "suspended"],"card_type": ["visa_credit", "visa_debit", "mastercard_credit", "mastercard_debit", "amex"],"document_status": ["pending", "approved", "rejected", "superseded"],"document_subject": ["agency", "car"],"fuel_type": ["petrol", "diesel", "hybrid", "electric"],"member_role": ["owner", "staff"],"transmission": ["manual", "automatic"],"user_role": ["customer", "agency", "admin"]
           }
         }
 } as const
