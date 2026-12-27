@@ -61,7 +61,8 @@ To set up a hosted environment:
 3. In the dashboard, under Authentication, copy these from `supabase/config.jsonc`:
    require email confirmation, password rules (8 characters, letters and
    digits), secure password change, and the two templates in
-   `supabase/templates`. Set the site URL to the app's address.
+   `supabase/templates`. Also require phone confirmation, even with phone
+   sign-in off, or Supabase reveals which emails have accounts. Set the site URL to the app's address.
 4. Configure an SMTP provider. The built-in email service is for testing only.
 5. Review the Auth rate limits. Sign-ins come from the app server's address, so
    all users share the per-address limits.

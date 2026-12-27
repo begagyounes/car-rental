@@ -34,7 +34,7 @@ async function signUp(page: Page, email: string, account: "customer" | "agency")
   await page.getByLabel(en.fields.password).fill(PASSWORD);
   await page.getByLabel(en.fields[account]).check();
   await page.getByRole("button", { name: en.signUp.submit }).click();
-  await expect(page.getByRole("main").getByRole("status")).toHaveText(en.signUp.checkEmail);
+  await expect(page.getByRole("main").getByRole("status")).toContainText(en.signUp.checkEmail);
 }
 
 async function signIn(page: Page, email: string, password = PASSWORD) {
@@ -135,19 +135,16 @@ test("password reset replaces the old password", async ({ page }) => {
   await expect(page.getByText(en.errors.link)).toBeVisible();
 });
 
-test("signing up with an email that has an account says what to do", async ({ page }) => {
+test("signing up with a used email looks the same as a new one", async ({ page }) => {
   const { id, email } = await createUser();
+  const message = page.getByRole("main").getByRole("status");
 
-  await page.goto("/sign-up");
-  await page.getByLabel(en.fields.fullName).fill("Test Person");
-  await page.getByLabel(en.fields.email).fill(email);
-  await page.getByLabel(en.fields.password).fill(PASSWORD);
-  await page.getByLabel(en.fields.agency).check();
-  await page.getByRole("button", { name: en.signUp.submit }).click();
+  await signUp(page, newEmail(), "agency");
+  const forNewEmail = await message.innerText();
+  await signUp(page, email, "agency");
+  expect(await message.innerText()).toBe(forNewEmail);
 
-  const alert = page.locator("form [role=alert]");
-  await expect(alert).toContainText(en.errors.accountExists);
-  await alert.getByRole("link", { name: en.signIn.forgot }).click();
+  await message.getByRole("link", { name: en.signIn.forgot }).click();
   await expect(page).toHaveURL("/forgot-password");
 
   await service.auth.admin.deleteUser(id);

@@ -16,7 +16,8 @@ export const en = {
   signUp: {
     title: "Create account",
     submit: "Create account",
-    checkEmail: "Check your email for a link to confirm your account.",
+    checkEmail:
+      "Check your email for a link to confirm your account. If you already have an account, sign in or reset your password.",
     haveAccount: "Already have an account?",
   },
   signIn: {
@@ -38,8 +39,6 @@ export const en = {
     accountType: "Choose an account type.",
     credentials: "Email or password is incorrect, or the email is not confirmed yet.",
     link: "That link is invalid or has expired. Request a new one.",
-    accountExists:
-      "An account with this email already exists. Sign in, or reset your password. Each email can have only one account, so use a different email for a separate customer or agency account.",
     generic: "Something went wrong. Please try again.",
   },
   areas: {

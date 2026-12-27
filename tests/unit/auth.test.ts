@@ -74,12 +74,11 @@ describe("routing", () => {
 
 describe("signUpProblem", () => {
   it.each([
-    ["an existing email error", null, { code: "user_already_exists" }, "accountExists"],
-    ["a hidden existing account", { identities: [] }, null, "accountExists"],
-    ["a weak password", null, { code: "weak_password" }, "password"],
-    ["any other error", null, { code: "unexpected_failure" }, "generic"],
-    ["a new account", { identities: [{}] }, null, null],
-  ])("handles %s", (_name, user, error, expected) => {
-    expect(signUpProblem(user, error)).toBe(expected);
+    ["success", null, null],
+    ["an existing email, which must look like success", { code: "user_already_exists" }, null],
+    ["a weak password", { code: "weak_password" }, "password"],
+    ["any other error", { code: "unexpected_failure" }, "generic"],
+  ])("handles %s", (_name, error, expected) => {
+    expect(signUpProblem(error)).toBe(expected);
   });
 });

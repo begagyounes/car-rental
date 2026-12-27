@@ -25,7 +25,19 @@ export function AuthForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
 
-  if (state.message) return <p role="status">{state.message}</p>;
+  if (state.message) {
+    return (
+      <div role="status" className="flex flex-col gap-2">
+        <p>{state.message}</p>
+        {state.accountLinks && (
+          <p className="flex gap-4 underline">
+            <Link href="/sign-in">{en.nav.signIn}</Link>
+            <Link href="/forgot-password">{en.signIn.forgot}</Link>
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -62,15 +74,9 @@ export function AuthForm({
         );
       })}
       {state.error && (
-        <div role="alert" className="text-red-600">
-          <p>{state.error}</p>
-          {state.accountExists && (
-            <p className="flex gap-4 underline">
-              <Link href="/sign-in">{en.nav.signIn}</Link>
-              <Link href="/forgot-password">{en.signIn.forgot}</Link>
-            </p>
-          )}
-        </div>
+        <p role="alert" className="text-red-600">
+          {state.error}
+        </p>
       )}
       <button
         type="submit"

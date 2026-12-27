@@ -11,8 +11,8 @@ import { parseEmail, parsePassword, parseSignIn, parseSignUp } from "./validatio
 export type FormState = {
   error?: string;
   message?: string;
-  // Adds sign-in and password reset links under the error.
-  accountExists?: boolean;
+  // Adds sign-in and password reset links under the message.
+  accountLinks?: boolean;
   // Returned so the form keeps what was typed. Passwords are never sent back.
   values?: Record<string, string>;
 };
@@ -28,20 +28,20 @@ export async function signUp(_state: FormState, form: FormData): Promise<FormSta
 
   const { email, password, fullName, role } = input.value;
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
+  const { error } = await supabase.auth.signUp({
     email,
     password,
     options: { data: { full_name: fullName, role } },
   });
 
-  const problem = signUpProblem(data.user, error);
-  // An existing account is an expected outcome, not a fault to log.
-  if (problem === "generic") console.error("Sign-up failed:", error?.code);
+  const problem = signUpProblem(error);
   if (problem) {
-    return { error: en.errors[problem], accountExists: problem === "accountExists", values };
+    console.error("Sign-up failed:", error?.code);
+    return { error: en.errors[problem], values };
   }
 
-  return { message: en.signUp.checkEmail };
+  // Shown for new and existing emails alike, so accounts cannot be discovered.
+  return { message: en.signUp.checkEmail, accountLinks: true };
 }
 
 export async function signIn(_state: FormState, form: FormData): Promise<FormState> {

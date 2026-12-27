@@ -1,13 +1,8 @@
-export type SignUpProblem = "accountExists" | "password" | "generic";
+export type SignUpProblem = "password" | "generic";
 
-// Supabase reports an existing email in one of two ways, depending on whether
-// phone confirmation is on: an error, or a stand-in user with no identities.
-export function signUpProblem(
-  user: { identities?: unknown[] } | null,
-  error: { code?: string } | null,
-): SignUpProblem | null {
-  if (error?.code === "user_already_exists") return "accountExists";
-  if (error?.code === "weak_password") return "password";
-  if (error) return "generic";
-  return user?.identities?.length === 0 ? "accountExists" : null;
+export function signUpProblem(error: { code?: string } | null): SignUpProblem | null {
+  // An existing account must look exactly like a new one. Supabase hides it when
+  // configured as in supabase/config.jsonc; this covers a project that is not.
+  if (!error || error.code === "user_already_exists") return null;
+  return error.code === "weak_password" ? "password" : "generic";
 }
