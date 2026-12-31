@@ -16,6 +16,7 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "create-admin": "node --env-file-if-exists=.env.local scripts/create-admin.mjs",
+    "demo-data": "node --env-file-if-exists=.env.local scripts/demo-data.mjs",
     "test:e2e": "playwright test",
     "cleanup-documents": "node --env-file-if-exists=.env.local scripts/delete-rejected-documents.mjs"
   },
