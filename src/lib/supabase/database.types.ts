@@ -143,16 +143,36 @@ isOneToOne: false
       referencedColumns: ["id","agency_id"]
     }
                   ]
-                },"cars": {
+                },"car_prices": {
                   Row: {
-                    "agency_id": string,"branch_id": string,"card_types": (Database["public"]['Enums']["card_type"])[],"category": Database["public"]['Enums']["car_category"],"created_at": string,"currency": string,"daily_price_minor": number,"deposit_minor": number,"fuel": Database["public"]['Enums']["fuel_type"],"id": string,"make": string,"model": string,"plate": string,"seats": number,"status": Database["public"]['Enums']["car_status"],"status_reason": string | null,"transmission": Database["public"]['Enums']["transmission"],"year": number
+                    "agency_id": string,"car_id": string,"created_at": string,"currency": string,"daily_price_minor": number,"first_day": string,"id": string,"last_day": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agency_id": string,"branch_id": string,"card_types": (Database["public"]['Enums']["card_type"])[],"category": Database["public"]['Enums']["car_category"],"created_at"?: string,"currency": string,"daily_price_minor": number,"deposit_minor": number,"fuel": Database["public"]['Enums']["fuel_type"],"id"?: string,"make": string,"model": string,"plate": string,"seats": number,"status"?: Database["public"]['Enums']["car_status"],"status_reason"?: string | null,"transmission": Database["public"]['Enums']["transmission"],"year": number
+                    "agency_id": string,"car_id": string,"created_at"?: string,"currency": string,"daily_price_minor": number,"first_day": string,"id"?: string,"last_day": string
                   }
                   Update: {
-                    "agency_id"?: string,"branch_id"?: string,"card_types"?: (Database["public"]['Enums']["card_type"])[],"category"?: Database["public"]['Enums']["car_category"],"created_at"?: string,"currency"?: string,"daily_price_minor"?: number,"deposit_minor"?: number,"fuel"?: Database["public"]['Enums']["fuel_type"],"id"?: string,"make"?: string,"model"?: string,"plate"?: string,"seats"?: number,"status"?: Database["public"]['Enums']["car_status"],"status_reason"?: string | null,"transmission"?: Database["public"]['Enums']["transmission"],"year"?: number
+                    "agency_id"?: string,"car_id"?: string,"created_at"?: string,"currency"?: string,"daily_price_minor"?: number,"first_day"?: string,"id"?: string,"last_day"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "car_prices_car_id_agency_id_fkey"
+      columns: ["car_id","agency_id"]
+isOneToOne: false
+      referencedRelation: "cars"
+      referencedColumns: ["id","agency_id"]
+    }
+                  ]
+                },"cars": {
+                  Row: {
+                    "agency_id": string,"branch_id": string,"card_types": (Database["public"]['Enums']["card_type"])[],"category": Database["public"]['Enums']["car_category"],"created_at": string,"currency": string,"daily_price_minor": number,"deposit_minor": number,"excess_minor": number | null,"fuel": Database["public"]['Enums']["fuel_type"],"id": string,"insurance": Database["public"]['Enums']["insurance_cover"] | null,"make": string,"model": string,"plate": string,"seats": number,"status": Database["public"]['Enums']["car_status"],"status_reason": string | null,"transmission": Database["public"]['Enums']["transmission"],"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id": string,"branch_id": string,"card_types": (Database["public"]['Enums']["card_type"])[],"category": Database["public"]['Enums']["car_category"],"created_at"?: string,"currency": string,"daily_price_minor": number,"deposit_minor": number,"excess_minor"?: number | null,"fuel": Database["public"]['Enums']["fuel_type"],"id"?: string,"insurance"?: Database["public"]['Enums']["insurance_cover"] | null,"make": string,"model": string,"plate": string,"seats": number,"status"?: Database["public"]['Enums']["car_status"],"status_reason"?: string | null,"transmission": Database["public"]['Enums']["transmission"],"year": number
+                  }
+                  Update: {
+                    "agency_id"?: string,"branch_id"?: string,"card_types"?: (Database["public"]['Enums']["card_type"])[],"category"?: Database["public"]['Enums']["car_category"],"created_at"?: string,"currency"?: string,"daily_price_minor"?: number,"deposit_minor"?: number,"excess_minor"?: number | null,"fuel"?: Database["public"]['Enums']["fuel_type"],"id"?: string,"insurance"?: Database["public"]['Enums']["insurance_cover"] | null,"make"?: string,"model"?: string,"plate"?: string,"seats"?: number,"status"?: Database["public"]['Enums']["car_status"],"status_reason"?: string | null,"transmission"?: Database["public"]['Enums']["transmission"],"year"?: number
                   }
                   Relationships: [
                     {
@@ -261,6 +281,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"favorites": {
+                  Row: {
+                    "car_id": string,"created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "car_id": string,"created_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "car_id"?: string,"created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "favorites_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
+      referencedRelation: "cars"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorites_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"full_name": string,"id": string,"role": Database["public"]['Enums']["user_role"]
@@ -289,6 +335,16 @@ isOneToOne: false
                            },
 "car_is_available":
 { Args: { "from_at": string,"target_car": string,"to_at": string }; Returns: boolean
+                           },
+"car_listings":
+{ Args: { "dropoff": string,"ids": (string)[],"pickup": string }; Returns: {
+              "address": string,"agency_name": string,"branch_name": string,"car_id": string,"card_types": (Database["public"]['Enums']["card_type"])[],"category": Database["public"]['Enums']["car_category"],"city": string,"country_code": string,"currency": string,"days": number,"deposit_minor": number,"excess_minor": number,"fuel": Database["public"]['Enums']["fuel_type"],"insurance": Database["public"]['Enums']["insurance_cover"],"is_free": boolean,"latitude": number,"longitude": number,"make": string,"model": string,"photo_paths": (string)[],"seats": number,"timezone": string,"total_minor": number,"transmission": Database["public"]['Enums']["transmission"],"year": number
+            }[]
+                           },
+"car_price_calendar":
+{ Args: { "month_start": string,"target_car": string }; Returns: {
+              "day": string,"lowest_price_minor": number
+            }[]
                            },
 "create_invitation":
 { Args: { "invitee": string,"target": string }; Returns: string
@@ -329,6 +385,31 @@ isOneToOne: false
 "revoke_invitation":
 { Args: { "target": string }; Returns: undefined
                            },
+"search_cars":
+{ Args: { "dropoff": string,"filters"?: Json,"lat": number,"lng": number,"max_total"?: number,"pickup": string,"radius_km": number,"sort_by"?: string,"wanted_currency": string }; Returns: {
+              "car_id": string,"distance_km": number,"total_minor": number
+            }[]
+                           },
+"search_currencies":
+{ Args: { "lat": number,"lng": number,"radius_km": number }; Returns: {
+              "currency": string
+            }[]
+                           },
+"search_nearby_dates":
+{ Args: { "dropoff": string,"filters"?: Json,"lat": number,"lng": number,"max_total"?: number,"pickup": string,"radius_km": number,"wanted_currency": string }; Returns: {
+              "cars": number,"lowest_total_minor": number,"shift": number
+            }[]
+                           },
+"search_places":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "cars": number,"city": string,"country_code": string,"latitude": number,"longitude": number
+            }[]
+                           },
+"search_price_calendar":
+{ Args: { "filters"?: Json,"lat": number,"lng": number,"month_start": string,"radius_km": number,"wanted_currency": string }; Returns: {
+              "day": string,"lowest_price_minor": number
+            }[]
+                           },
 "submit_agency":
 { Args: { "target": string }; Returns: undefined
                            },
@@ -337,7 +418,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "agency_status": "pending"|"approved"|"rejected"|"suspended","car_category": "economy"|"compact"|"sedan"|"suv"|"van"|"luxury","car_status": "pending"|"approved"|"rejected"|"suspended","card_type": "visa_credit"|"visa_debit"|"mastercard_credit"|"mastercard_debit"|"amex","document_status": "pending"|"approved"|"rejected"|"superseded","document_subject": "agency"|"car","fuel_type": "petrol"|"diesel"|"hybrid"|"electric","member_role": "owner"|"staff","transmission": "manual"|"automatic","user_role": "customer"|"agency"|"admin"
+            "agency_status": "pending"|"approved"|"rejected"|"suspended","car_category": "economy"|"compact"|"sedan"|"suv"|"van"|"luxury","car_status": "pending"|"approved"|"rejected"|"suspended","card_type": "visa_credit"|"visa_debit"|"mastercard_credit"|"mastercard_debit"|"amex","document_status": "pending"|"approved"|"rejected"|"superseded","document_subject": "agency"|"car","fuel_type": "petrol"|"diesel"|"hybrid"|"electric","insurance_cover": "third_party"|"collision"|"comprehensive","member_role": "owner"|"staff","transmission": "manual"|"automatic","user_role": "customer"|"agency"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -457,7 +538,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "agency_status": ["pending", "approved", "rejected", "suspended"],"car_category": ["economy", "compact", "sedan", "suv", "van", "luxury"],"car_status": ["pending", "approved", "rejected", "suspended"],"card_type": ["visa_credit", "visa_debit", "mastercard_credit", "mastercard_debit", "amex"],"document_status": ["pending", "approved", "rejected", "superseded"],"document_subject": ["agency", "car"],"fuel_type": ["petrol", "diesel", "hybrid", "electric"],"member_role": ["owner", "staff"],"transmission": ["manual", "automatic"],"user_role": ["customer", "agency", "admin"]
+            "agency_status": ["pending", "approved", "rejected", "suspended"],"car_category": ["economy", "compact", "sedan", "suv", "van", "luxury"],"car_status": ["pending", "approved", "rejected", "suspended"],"card_type": ["visa_credit", "visa_debit", "mastercard_credit", "mastercard_debit", "amex"],"document_status": ["pending", "approved", "rejected", "superseded"],"document_subject": ["agency", "car"],"fuel_type": ["petrol", "diesel", "hybrid", "electric"],"insurance_cover": ["third_party", "collision", "comprehensive"],"member_role": ["owner", "staff"],"transmission": ["manual", "automatic"],"user_role": ["customer", "agency", "admin"]
           }
         }
 } as const
