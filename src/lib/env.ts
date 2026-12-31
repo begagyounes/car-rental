@@ -4,6 +4,10 @@ function required(value: string | undefined, name: string): string {
   return value;
 }
 
+// A free map that needs no account. Any MapLibre style address can replace it.
+export const mapStyleUrl =
+  process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty";
+
 export function supabaseEnv() {
   return {
     url: required(process.env.NEXT_PUBLIC_SUPABASE_URL, "NEXT_PUBLIC_SUPABASE_URL"),
