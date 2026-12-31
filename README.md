@@ -2,6 +2,12 @@
 
 A car rental request marketplace. See `PRODUCT.md` for the specification.
 
+## Still to do
+
+- [ ] Manual test of phase 2 (agencies: sign-up, verification, documents,
+  branches, staff, cars, availability, admin approval). Postponed; automated
+  tests cover it in the meantime.
+
 ## Local setup (Windows)
 
 Needs Node 26 (see `.nvmrc`), Git and Docker Desktop. Start Docker Desktop first.
