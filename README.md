@@ -4,9 +4,8 @@ A car rental request marketplace. See `PRODUCT.md` for the specification.
 
 ## Still to do
 
-- [ ] Manual test of phase 2 (agencies: sign-up, verification, documents,
-  branches, staff, cars, availability, admin approval). Postponed; automated
-  tests cover it in the meantime.
+The manual test of phase 2 is still to do. It is in `TODO.md`, with the other
+manual tests, the choices made and what needs a decision.
 
 ## Local setup (Windows)
 
@@ -36,6 +35,12 @@ npm run create-admin
 Remove-Item Env:ADMIN_PASSWORD
 ```
 
+### Demo data
+
+`npm run demo-data` adds approved agencies, cars and prices in four cities, so
+search works without the admin screens. It only runs against a local database.
+Running it again resets the demo rows; `npm run demo-data -- --remove` deletes them.
+
 ## Commands
 
 - `npm run lint`, `npm run typecheck`
@@ -57,10 +62,18 @@ Remove-Item Env:ADMIN_PASSWORD
 - **Expiry:** a document is valid through its expiry date (UTC). Agencies see a
   warning 30 days ahead (`document_types.warn_days`). Warnings appear in the
   app only; no email is sent.
-- **Availability:** listing and booking code must use `car_is_available`.
+- **Availability:** `car_is_available` and search share `private.window_is_free`.
+  Booking code must use the same rule.
 - **Retention:** run `npm run cleanup-documents` regularly (daily once hosted).
   It deletes the files of agencies rejected more than 90 days ago. Check that
   period with a legal adviser before launch.
+
+## Search
+
+- Visitors call the `search_*` and `car_*` database functions, which return
+  listed cars and public details only. They cannot read the tables.
+- The whole search is in the page address; `src/lib/search.ts` reads and writes it.
+- The map is MapLibre with OpenFreeMap. `NEXT_PUBLIC_MAP_STYLE_URL` replaces it.
 
 ## Database changes
 
