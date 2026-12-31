@@ -151,11 +151,16 @@ export async function saveCar(_s: ActionState, form: FormData): Promise<ActionSt
   const seats = integer(form, "seats");
   const price = parseMoney(text(form, "dailyPrice"), currency);
   const deposit = parseMoney(text(form, "deposit"), currency);
+  const insurance = oneOf<Enums["insurance_cover"]>(
+    text(form, "insurance"),
+    Constants.public.Enums.insurance_cover,
+  );
+  const excess = text(form, "excess") ? parseMoney(text(form, "excess"), currency) : null;
   const cards = Constants.public.Enums.card_type.filter((card) =>
     form.getAll("cards").includes(card),
   );
   if (!category || !transmission || !fuel || year === null || seats === null) return invalid;
-  if (price === null || deposit === null) return { error: en.errors.money };
+  if (price === null || deposit === null || (text(form, "excess") && excess === null)) return { error: en.errors.money };
   if (cards.length === 0) return { error: en.errors.cards };
 
   const fields = {
@@ -171,6 +176,8 @@ export async function saveCar(_s: ActionState, form: FormData): Promise<ActionSt
     daily_price_minor: price,
     deposit_minor: deposit,
     card_types: cards,
+    insurance,
+    excess_minor: excess,
   };
 
   const id = text(form, "carId");
@@ -214,6 +221,39 @@ export async function deletePhoto(_s: ActionState, form: FormData): Promise<Acti
     await supabase.storage.from("car-photos").remove([removed.data[0].storage_path]);
   }
   return done(removed);
+}
+
+export async function addPrice(_s: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase, agency } = await requireAgency();
+  const car = await supabase
+    .from("cars")
+    .select("id, currency")
+    .eq("id", text(form, "carId"))
+    .eq("agency_id", agency.id)
+    .maybeSingle();
+  if (!car.data) return { error: en.errors.notAllowed };
+  const first_day = text(form, "firstDay");
+  const last_day = text(form, "lastDay");
+  if (!first_day || !(last_day >= first_day)) return { error: en.errors.bad_dates };
+  const price = parseMoney(text(form, "price"), car.data.currency);
+  if (!price) return { error: en.errors.money };
+  const added = await supabase.from("car_prices").insert({
+    agency_id: agency.id,
+    car_id: car.data.id,
+    first_day,
+    last_day,
+    daily_price_minor: price,
+    // The database fills in the currency from the car.
+  } as Database["public"]["Tables"]["car_prices"]["Insert"]);
+  if (added.error?.code === "23P01") return { error: en.errors.priceOverlap };
+  return done(added);
+}
+
+export async function removePrice(_s: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireAgency();
+  return done(
+    await supabase.from("car_prices").delete().eq("id", text(form, "priceId")).select("id"),
+  );
 }
 
 export async function blockDates(_s: ActionState, form: FormData): Promise<ActionState> {

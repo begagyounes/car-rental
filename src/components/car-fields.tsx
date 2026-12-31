@@ -13,8 +13,8 @@ function options<T extends string>(values: readonly T[], labels: Record<T, strin
 export function CarFields({ branches, car }: { branches: Branch[]; car?: Car }) {
   const text = en.cars;
   const enums = Constants.public.Enums;
-  const money = (minor?: number) =>
-    car && minor !== undefined ? toAmount(minor, car.currency) : undefined;
+  const money = (minor?: number | null) =>
+    car && minor != null ? toAmount(minor, car.currency) : undefined;
   return (
     <>
       <Select
@@ -64,6 +64,23 @@ export function CarFields({ branches, car }: { branches: Branch[]; car?: Car }) 
         name="deposit"
         inputMode="decimal"
         defaultValue={money(car?.deposit_minor)}
+      />
+      <Select
+        label={text.insurance}
+        name="insurance"
+        required={false}
+        defaultValue={car?.insurance ?? ""}
+        options={[
+          { value: "", label: text.insuranceNotStated },
+          ...options(enums.insurance_cover, text.insurances),
+        ]}
+      />
+      <Field
+        label={text.excess}
+        name="excess"
+        inputMode="decimal"
+        required={false}
+        defaultValue={money(car?.excess_minor)}
       />
       <fieldset>
         <legend>{text.cards}</legend>

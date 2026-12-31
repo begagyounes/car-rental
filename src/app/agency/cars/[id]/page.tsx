@@ -9,14 +9,17 @@ import { DocumentList } from "@/components/documents";
 import { Field, Section } from "@/components/fields";
 import { en } from "@/content/en";
 import {
+  addPrice,
   blockDates,
   deletePhoto,
   removeBlock,
+  removePrice,
   saveCar,
   uploadPhoto,
 } from "@/lib/agency/actions";
 import { requireAgency } from "@/lib/agency/membership";
 import { localDay, parseMonth } from "@/lib/calendar";
+import { formatMoney } from "@/lib/money";
 
 async function Content({ params, searchParams }: PageProps<"/agency/cars/[id]">) {
   const { supabase, agency, isOwner, suspended } = await requireAgency();
@@ -33,7 +36,7 @@ async function Content({ params, searchParams }: PageProps<"/agency/cars/[id]">)
   if (!car) notFound();
 
   const now = new Date();
-  const [branches, photos, blocks, dated, available] = await Promise.all([
+  const [branches, photos, blocks, dated, available, prices] = await Promise.all([
     supabase
       .from("branches")
       .select("id, name, currency, timezone")
@@ -55,9 +58,11 @@ async function Content({ params, searchParams }: PageProps<"/agency/cars/[id]">)
       from_at: now.toISOString(),
       to_at: new Date(now.getTime() + 60_000).toISOString(),
     }),
+    supabase.from("car_prices").select().eq("car_id", id).order("first_day"),
   ]);
   if (branches.error) throw branches.error;
   if (blocks.error) throw blocks.error;
+  if (prices.error) throw prices.error;
 
   const timeZone = branches.data.find((b) => b.id === car.branch_id)!.timezone;
   const month = parseMonth(query.month, localDay(now, timeZone).slice(0, 7));
@@ -113,6 +118,34 @@ async function Content({ params, searchParams }: PageProps<"/agency/cars/[id]">)
             <Field label={en.calendar.firstDay} name="firstDay" type="date" />
             <Field label={en.calendar.lastDay} name="lastDay" type="date" />
             <Field label={en.calendar.reason} name="reason" maxLength={200} required={false} />
+          </ActionForm>
+        )}
+      </Section>
+
+      <Section title={text.prices.title}>
+        <p>{text.prices.note}</p>
+        {prices.data.length === 0 && <p>{text.prices.none}</p>}
+        <ul className="flex flex-col gap-2">
+          {prices.data.map((price) => (
+            <li key={price.id} className="flex flex-wrap items-center gap-3">
+              <span>
+                {price.first_day} – {price.last_day}:{" "}
+                {formatMoney(price.daily_price_minor, price.currency)}
+              </span>
+              {canEdit && (
+                <ActionForm action={removePrice} submit={text.prices.remove}>
+                  <input type="hidden" name="priceId" value={price.id} />
+                </ActionForm>
+              )}
+            </li>
+          ))}
+        </ul>
+        {canEdit && (
+          <ActionForm action={addPrice} submit={text.prices.add} reset>
+            <input type="hidden" name="carId" value={car.id} />
+            <Field label={en.calendar.firstDay} name="firstDay" type="date" />
+            <Field label={en.calendar.lastDay} name="lastDay" type="date" />
+            <Field label={text.dailyPrice} name="price" inputMode="decimal" />
           </ActionForm>
         )}
       </Section>
